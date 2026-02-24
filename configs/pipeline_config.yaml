@@ -1,0 +1,53 @@
+# ============================================================
+# Pipeline Configuration
+# ============================================================
+# Override any value via environment variable:
+#   PIPELINE_TASK=regression
+#   DATA_SOURCE=csv
+# ============================================================
+
+pipeline:
+  task: classification          # "classification" | "regression"
+  random_state: 42
+  artifacts_dir: artifacts/
+
+data:
+  source: sklearn               # "sklearn" | "titanic" | "csv" | "parquet"
+  dataset_name: breast_cancer   # used when source=sklearn
+  target_column: target
+  test_size: 0.20
+  # filepath: data/raw/train.csv  # used when source=csv
+
+preprocessing:
+  scaler: robust                # "standard" | "robust" | "minmax"
+  imputer: simple               # "simple" | "knn"
+  outlier_method: iqr           # "iqr" | "zscore" | null (skip)
+  drop_threshold: 0.90          # drop cols with > 90% missing values
+
+features:
+  log_cols: []                  # columns to apply log1p
+  power_transform: false
+  selection_methods:            # methods to vote on feature importance
+    - variance
+    - univariate
+    - tree
+  min_votes: 2                  # min votes to retain a feature
+  k_best: 30
+
+models:
+  candidates:
+    - logistic
+    - random_forest
+    - gradient_boosting
+    - xgboost
+    - lightgbm
+  calibrate: false
+
+mlflow:
+  tracking_uri: mlruns/
+  experiment_name: ml-pipeline-experiment
+
+logging:
+  level: INFO
+  log_dir: logs/
+  log_file: pipeline.log
